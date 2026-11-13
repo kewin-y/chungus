@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(chungus VERSION 0.1 LANGUAGES CXX)
+project(chungus VERSION 0.1 LANGUAGES CXX CUDA)
 
 if(PROJECT_SOURCE_DIR STREQUAL PROJECT_BINARY_DIR)
   message(

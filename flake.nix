@@ -15,14 +15,21 @@
 
     devShells = forAllSystems (
       system: let
-        pkgs = nixpkgs.legacyPackages.${system};
+        pkgs = import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+          config.cudaSupport = true;
+        };
       in {
-        default = pkgs.mkShell {
+        default = pkgs.mkShell.override {stdenv = pkgs.cudaPackages.backendStdenv;} {
           packages = with pkgs;
             [
               clang-tools
               cmake
               pkg-config
+              cudaPackages.cuda_nvcc
+              cudaPackages.cuda_cudart
+              cudaPackages.cccl
             ]
             ++ lib.optionals stdenv.hostPlatform.isLinux [valgrind-light];
         };
