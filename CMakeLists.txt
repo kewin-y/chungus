@@ -10,11 +10,11 @@ if(PROJECT_SOURCE_DIR STREQUAL PROJECT_BINARY_DIR)
 endif()
 
 set(headers
-  include/chungus/tensor.h
+  include/chungus/math.h
 )
 
 set(sources
-  src/tensor.cpp
+  src/math.cu
 )
 
 add_library(${PROJECT_NAME} ${headers} ${sources})
