@@ -1,0 +1,38 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(chungus VERSION 0.1 LANGUAGES CXX)
+
+if(PROJECT_SOURCE_DIR STREQUAL PROJECT_BINARY_DIR)
+  message(
+    FATAL_ERROR
+      "In-source builds not allowed. Please make a new directory (called a build directory) and run CMake from there."
+  )
+endif()
+
+set(headers
+  include/chungus/tensor.h
+)
+
+set(sources
+  src/tensor.cpp
+)
+
+add_library(${PROJECT_NAME} ${headers} ${sources})
+add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
+target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
+target_compile_options(${PROJECT_NAME} PUBLIC
+  "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/permissive->"
+)
+
+configure_file(
+  cmake/version.hpp.in
+  "${PROJECT_BINARY_DIR}/include/${PROJECT_NAME}/version.hpp"
+  @ONLY
+)
+
+target_include_directories(${PROJECT_NAME} PUBLIC
+  "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>"
+  "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/include>"
+)
+
+include(cmake/install.cmake)
