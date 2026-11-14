@@ -1,0 +1,10 @@
+CompileFlags:
+  Remove:
+    - -forward-unknown-to-host-compiler
+    - --generate-code*
+    - -rdc=*
+    - -Xcompiler*
+    - --options-file
+    - -arch=*
+  Add:
+    - --no-cuda-version-check
