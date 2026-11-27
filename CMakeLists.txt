@@ -1,7 +1,8 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.21)
 
-project(chungus VERSION 0.1 LANGUAGES CXX CUDA)
+project(cungus VERSION 0.1 LANGUAGES CXX CUDA)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CUDA_USE_RESPONSE_FILE_FOR_INCLUDES OFF)
 
 if(PROJECT_SOURCE_DIR STREQUAL PROJECT_BINARY_DIR)
@@ -12,7 +13,7 @@ if(PROJECT_SOURCE_DIR STREQUAL PROJECT_BINARY_DIR)
 endif()
 
 set(headers
-  include/chungus/math.h
+  include/cungus/math.h
 )
 
 set(sources
@@ -38,3 +39,8 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 )
 
 include(cmake/install.cmake)
+
+option(CUNGUS_BUILD_EXAMPLES "Build cungus examples" ${PROJECT_IS_TOP_LEVEL})
+if(CUNGUS_BUILD_EXAMPLES)
+  add_subdirectory(examples)
+endif()

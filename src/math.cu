@@ -1,4 +1,4 @@
-#include <chungus/math.h>
+#include <cungus/math.h>
 
 void naive_vector_add(float *a, float *b, float *out, int n)
 {

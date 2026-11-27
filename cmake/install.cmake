@@ -9,7 +9,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 )
 
 configure_package_config_file(
-  "${CMAKE_CURRENT_LIST_DIR}/chungusConfig.cmake.in"
+  "${CMAKE_CURRENT_LIST_DIR}/cungusConfig.cmake.in"
   "${PROJECT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
   INSTALL_DESTINATION "${CONFIG_DESTINATION}"
 )
