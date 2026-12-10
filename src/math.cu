@@ -24,9 +24,9 @@ void vector_add(float *a_h, float *b_h, float *out_h, int n)
 
   float *A_d, *B_d, *C_d;
 
-  cudaMalloc((void **)A_d, sz);
-  cudaMalloc((void **)B_d, sz);
-  cudaMalloc((void **)C_d, sz);
+  cudaMalloc((void **)&A_d, sz);
+  cudaMalloc((void **)&B_d, sz);
+  cudaMalloc((void **)&C_d, sz);
 
   cudaMemcpy(A_d, a_h, sz, cudaMemcpyHostToDevice);
   cudaMemcpy(B_d, b_h, sz, cudaMemcpyHostToDevice);
