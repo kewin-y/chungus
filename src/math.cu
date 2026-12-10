@@ -22,24 +22,24 @@ void vector_add(float *a_h, float *b_h, float *out_h, int n)
 {
   size_t sz = n * sizeof(float);
 
-  float *a_d, *b_d, *out_d;
+  float *A_d, *B_d, *C_d;
 
-  cudaMalloc((void **)a_d, sz);
-  cudaMalloc((void **)b_d, sz);
-  cudaMalloc((void **)out_d, sz);
+  cudaMalloc((void **)A_d, sz);
+  cudaMalloc((void **)B_d, sz);
+  cudaMalloc((void **)C_d, sz);
 
-  cudaMemcpy(a_h, a_d, sz, cudaMemcpyHostToDevice);
-  cudaMemcpy(b_h, b_d, sz, cudaMemcpyHostToDevice);
+  cudaMemcpy(A_d, a_h, sz, cudaMemcpyHostToDevice);
+  cudaMemcpy(B_d, b_h, sz, cudaMemcpyHostToDevice);
 
   // Call the kernel
   // For-loop is replaced with the excecution of many threads
-  vector_add_kernel<<<std::ceil(n / 256.0), 256>>>(a_h, b_h, out_h, n);
+  vector_add_kernel<<<std::ceil(n / 256.0), 256>>>(A_d, B_d, C_d, n);
 
   // Copy device memory back to host
-  cudaMemcpy(out_h, out_d, sz, cudaMemcpyDeviceToHost);
+  cudaMemcpy(out_h, C_d, sz, cudaMemcpyDeviceToHost);
 
   // Free device data
-  cudaFree(a_d);
-  cudaFree(b_d);
-  cudaFree(out_d);
+  cudaFree(A_d);
+  cudaFree(B_d);
+  cudaFree(C_d);
 }
