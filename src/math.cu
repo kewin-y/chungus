@@ -1,6 +1,6 @@
+#include "cungus/math.h"
 #include <cuda.h>
 #include <math.h>
-#include <cungus/math.h>
 
 void naive_vector_add(float *A_h, float *B_h, float *C_h, int n)
 {
@@ -11,7 +11,7 @@ void naive_vector_add(float *A_h, float *B_h, float *C_h, int n)
 
 static __global__ void vector_add_kernel(float *A, float *B, float *C, int n)
 {
-  int i = threadIdx.x + blockDim.x *  blockIdx.x;
+  int i = threadIdx.x + blockDim.x * blockIdx.x;
 
   if (i < n) {
     C[i] = A[i] + B[i];
@@ -42,4 +42,41 @@ void vector_add(float *A_h, float *B_h, float *C_h, int n)
   cudaFree(A_d);
   cudaFree(B_d);
   cudaFree(C_d);
+}
+
+// Chapter 3 Exercise a.
+static __global__ void mm_row_kernel(float *N, float *M, float *P, int w)
+{
+  int row = blockIdx.y * blockDim.y + threadIdx.y;
+
+  if (row < w) {
+    for (int col = 0; col < w; ++col) {
+      float out = 0;
+
+      for (int i = 0; i < w; i++) {
+        out += N[row * w + i] * M[i * w + col];
+      }
+
+      P[row * w + col] = out;
+    }
+  }
+}
+
+void mm_row(float *N_h, float *M_h, float *P_h, int w)
+{
+  size_t sz = w * w * sizeof(float);
+
+  float *N_d, *M_d, *P_d;
+
+  cudaMalloc((void **)&N_d, sz);
+  cudaMalloc((void **)&M_d, sz);
+  cudaMalloc((void **)&P_d, sz);
+
+  dim3 gridDim(1, std::ceil(w / 256.0));
+  dim3 blockDim(1, 256);
+
+  cudaMemcpy(N_d, N_h, sz, cudaMemcpyHostToDevice);
+  cudaMemcpy(M_d, M_h, sz, cudaMemcpyHostToDevice);
+
+  return;
 }

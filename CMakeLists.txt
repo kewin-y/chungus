@@ -14,10 +14,12 @@ endif()
 
 set(headers
   include/cungus/math.h
+  include/cungus/img.h
 )
 
 set(sources
   src/math.cu
+  src/img.cu
 )
 
 add_library(${PROJECT_NAME} ${headers} ${sources})
