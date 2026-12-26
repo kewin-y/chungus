@@ -45,7 +45,7 @@ void vector_add(float *A_h, float *B_h, float *C_h, int n)
 }
 
 // Chapter 3 Exercise a.
-static __global__ void mm_row_kernel(float *N, float *M, float *P, int w)
+static __global__ void mm_row_kernel(float *M, float *N, float *P, int w)
 {
   int row = blockIdx.y * blockDim.y + threadIdx.y;
 
@@ -53,8 +53,8 @@ static __global__ void mm_row_kernel(float *N, float *M, float *P, int w)
     for (int col = 0; col < w; ++col) {
       float out = 0;
 
-      for (int i = 0; i < w; i++) {
-        out += N[row * w + i] * M[i * w + col];
+      for (int k = 0; k < w; ++k) {
+        out += M[row * w + k] * N[k * w + col];
       }
 
       P[row * w + col] = out;
@@ -66,17 +66,67 @@ void mm_row(float *N_h, float *M_h, float *P_h, int w)
 {
   size_t sz = w * w * sizeof(float);
 
+  float *M_d, *N_d, *P_d;
+
+  cudaMalloc((void **)&M_d, sz);
+  cudaMalloc((void **)&N_d, sz);
+  cudaMalloc((void **)&P_d, sz);
+
+  cudaMemcpy(M_d, M_h, sz, cudaMemcpyHostToDevice);
+  cudaMemcpy(N_d, N_h, sz, cudaMemcpyHostToDevice);
+
+  dim3 gridDim(1, std::ceil(w / 256.0));
+  dim3 blockDim(1, 256);
+
+  mm_row_kernel<<<gridDim, blockDim>>>(M_d, N_d, P_d, w);
+
+  cudaMemcpy(N_h, N_d, sz, cudaMemcpyDeviceToHost);
+
+  cudaFree(M_d);
+  cudaFree(N_d);
+  cudaFree(P_d);
+}
+
+// chapter 3 exercise b
+static __global__ void mm_col_kernel(float *N, float *M, float *P, int w)
+{
+  int col = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (col < w) {
+    for (int row = 0; row < w; row++) {
+      float out = 0;
+
+      for (int k = 0; k < w; k++) {
+        out += M[row * w + k] * N[k * w + col];
+      }
+
+      P[row * w + col] = out;
+    }
+  }
+}
+
+void mm_col(float *N_h, float *M_h, float *P_h, int w)
+{
+  size_t sz = w * w * sizeof(float);
+
   float *N_d, *M_d, *P_d;
 
   cudaMalloc((void **)&N_d, sz);
   cudaMalloc((void **)&M_d, sz);
   cudaMalloc((void **)&P_d, sz);
 
-  dim3 gridDim(1, std::ceil(w / 256.0));
-  dim3 blockDim(1, 256);
-
   cudaMemcpy(N_d, N_h, sz, cudaMemcpyHostToDevice);
   cudaMemcpy(M_d, M_h, sz, cudaMemcpyHostToDevice);
+
+  // Kernel call
+  dim3 gridDim(std::ceil(w / 256.0));
+  dim3 blockDim(256);
+
+  cudaMemcpy(N_h, N_d, sz, cudaMemcpyDeviceToHost);
+
+  cudaFree(M_d);
+  cudaFree(N_d);
+  cudaFree(P_d);
 
   return;
 }
